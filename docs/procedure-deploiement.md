@@ -58,6 +58,7 @@ Renseigner les variables suivantes :
 | Variable | Valeur ou rôle |
 |---|---|
 | `DATABASE_URL` | Connexion à PostgreSQL |
+| `TEST_DATABASE_URL` | Connexion réservée aux tests, vers `veloville_test` |
 | `JWT_SECRET` | Secret de signature à générer |
 | `JWT_ALGORITHM` | HS256 |
 | `JWT_EXPIRATION_MINUTES` | 60 |
@@ -146,6 +147,30 @@ Résultat attendu :
 | trajet | 2 002 |
 | incident | 177 |
 
+### Créer la base de test
+
+Après avoir créé et importé la base `veloville`, créer sa copie de test.
+
+Arrêter l’API et Streamlit, puis fermer les Query Tools connectés à `veloville`.
+Dans pgAdmin, ouvrir le Query Tool sur la base `postgres` et exécuter :
+```sql
+CREATE DATABASE veloville_test
+WITH TEMPLATE veloville
+OWNER veloville;
+```
+
+Dans le fichier local `.env`, renseigner `TEST_DATABASE_URL` avec la même URL que `DATABASE_URL`, en remplaçant le nom final `veloville` par `veloville_test`.
+
+Vérifier la copie dans un Query Tool connecté à `veloville_test` :
+```sql
+SELECT current_database(),
+       (SELECT count(*) FROM station),
+       (SELECT count(*) FROM trajet),
+       (SELECT count(*) FROM incident),
+       (SELECT count(*) FROM utilisateur);
+```
+Résultat attendu : `veloville_test`, 120, 2002, 177 et 2.
+
 Le journal est écrit dans docs/journal_import.csv.
 Il contient les doublons, rejets, normalisations et avertissements.
 
@@ -186,17 +211,15 @@ Pour arrêter les serveurs, utiliser Ctrl+C dans chacun des terminaux.
 - Les stations, incidents et indicateurs sont consultables.
 - Le formulaire de changement de statut est visible uniquement pour l’exploitant.
 
-Sur la base contenant les données initiales importées, exécuter :
+Depuis la racine du projet, avec le venv activé, lancer la commande ci-dessous. La configuration des tests la dirige vers veloville_test :
 
 ```powershell
 python -m pytest --cov=api/services --cov-report=term-missing
 ```
 
-Résultat de référence : 173 tests réussis et 95 % de couverture des services.
+Résultat de référence : 173 tests réussis et 95 % de couverture des services (dernier résultat enregistré le 15/10/2026).
 
-Les tests d’intégration utilisent PostgreSQL. Les tests de comptage attendent
-les données initiales : toute modification manuelle doit être annulée
-avant leur exécution.
+Les tests d’intégration utilisent `TEST_DATABASE_URL` et la base `veloville_test`. Le fichier `tests/conftest.py` arrête les tests si cette variable manque ou ne pointe pas vers `veloville_test`. La base `veloville` reste réservée à l’application et à la démonstration.
 
 ## 10. Sauvegarde et restauration — non réalisées
 

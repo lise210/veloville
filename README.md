@@ -266,7 +266,21 @@ Résultat obtenu le 15/10/2026 :
 - 260 instructions mesurées, dont 12 non exécutées dans le service incidents.
 - Changement de statut vérifié manuellement depuis Streamlit sur un incident temporaire : `ouvert` --> `en_cours` --> `resolu`, avec date de résolution automatique.
 
+Dernier résultat obtenu le 27/11/2026 avec Python 3.13.15 et la base `veloville_test` :
+- 174 tests réussis.
+- Couverture de `api/services` : 95 % (248 instructions couvertes sur 260).
+- Un avertissement de dépréciation concernant `httpx` avec `TestClient`; aucun test n’a échoué.
+
 La couverture indique les instructions exécutées pendant les tests.
+
+### Base de données utilisée par les tests
+
+La variable `DATABASE_URL` pointe vers la base de démonstration veloville. <br>
+La variable `TEST_DATABASE_URL` pointe vers la copie dédiée veloville_test.
+
+Dans `tests/conftest.py`, pytest charge le fichier .env, vérifie que `TEST_DATABASE_URL` se termine par `/veloville_test`, puis l’utilise pour configurer l’application avant son import. Si l’URL manque ou vise une autre base, les tests s’arrêtent au lieu d’utiliser veloville.
+
+Les tests unitaires n’ouvrent pas de connexion à PostgreSQL. Les tests d’intégration nécessitent le serveur PostgreSQL et la base veloville_test avec les données de test.
 
 ## Organisation du projet
 

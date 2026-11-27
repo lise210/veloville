@@ -3,6 +3,15 @@
 Une section par version, avec les changements regroupés en
 « Ajouté », « Modifié », « Corrigé ».
 
+## [Non publié]
+
+### Ajouté
+- Base PostgreSQL dédiée aux tests : `veloville_test`.
+- Garde-fou dans `tests/conftest.py` pour empêcher les tests de viser `veloville`.
+
+### Modifié
+- Tests d’intégration et procédure de déploiement configurés pour utiliser `TEST_DATABASE_URL`.
+
 ## [0.0.9] - 2026-10-15
 
 ### Ajouté
