@@ -7,8 +7,21 @@ session de base de données de test. Aucun secret en dur : lire .env.
 import pytest
 from fastapi.testclient import TestClient
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+
+if (not TEST_DATABASE_URL or not TEST_DATABASE_URL.split("?", 1)[0].endswith("/veloville_test")):
+    raise RuntimeError("Les tests doivent utiliser veloville_test.")
+
+os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+
 
 from api.main import app
+
+
 
 @pytest.fixture(scope="session")
 def client():

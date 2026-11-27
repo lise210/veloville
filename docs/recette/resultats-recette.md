@@ -188,13 +188,26 @@ Deux anomalies corrigées et rejouées avec succès :
 - ANO-001 : fermée après rejeu de REC-06.
 - ANO-002 : fermée après rejeu de REC-08.
 
+
+
 ## Axes d’amélioration
 
 - Utiliser une base dédiée aux tests pour éviter de modifier les données utilisées par l’application.
 - Conserver dès chaque essai la date, la version testée et les fichiers de preuve pour faciliter le suivi.
 - Réinitialiser automatiquement la pagination lors d’un changement de filtre, afin d’éviter de rester sur une page sans résultat.
 
+## Vérification complémentaire — 27/11/2026
 
+### REC-06 : Contrôle des rôles
+
+- `direction01` : la modification de `I2026-0065` a renvoyé 403.
+- `exploitant01` : la modification a renvoyé 200 avec le statut `en_cours`.
+- Après restauration par SQL, l’incident était de nouveau `ouvert` avec `date_resolution` à `NULL`.
+
+### Tests automatisés
+
+- Environnement : Python 3.13.15, PostgreSQL 18, base `veloville_test`.
+- Résultat : 174 tests réussis, couverture de 95 %.
 
 ## Procès-verbal de recette — VéloVille V1
 
